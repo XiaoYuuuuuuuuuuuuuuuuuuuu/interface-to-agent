@@ -1,0 +1,9 @@
+INSERT IGNORE INTO ticket(owner,device,state,request_id)
+WITH RECURSIVE d(n) AS (SELECT 0 UNION ALL SELECT n+1 FROM d WHERE n<99)
+SELECT IF(a.n<5,1,2),'E02',IF(b.n<10,'OPEN','CLOSED'),CONCAT('bulk-',a.n,'-',b.n)
+FROM d a CROSS JOIN d b;
+ANALYZE TABLE ticket;
+EXPLAIN SELECT id FROM ticket IGNORE INDEX(idx_owner_state) WHERE owner=1 AND state='OPEN' ORDER BY id DESC LIMIT 20;
+EXPLAIN SELECT id FROM ticket WHERE owner=1 AND state='OPEN' ORDER BY id DESC LIMIT 20;
+EXPLAIN ANALYZE SELECT id FROM ticket IGNORE INDEX(idx_owner_state) WHERE owner=1 AND state='OPEN' ORDER BY id DESC LIMIT 20;
+EXPLAIN ANALYZE SELECT id FROM ticket WHERE owner=1 AND state='OPEN' ORDER BY id DESC LIMIT 20;

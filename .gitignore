@@ -1,0 +1,17 @@
+backups/
+work/
+lab-*/
+.env
+.env.*
+!.env.example
+.cache/
+node_modules/
+/preview/
+.venv/
+__pycache__/
+.pytest_cache/
+repair/target/
+repair/data/
+*.class
+*.log
+*.zip

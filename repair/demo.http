@@ -1,0 +1,52 @@
+@host = http://127.0.0.1:18320
+
+### 登录并沿用 IDE Cookie
+POST {{host}}/login
+Content-Type: application/json
+
+{"name":"A","password":"demoA"}
+
+###
+POST {{host}}/tickets
+Content-Type: application/json
+
+{"device":"E01"}
+
+###
+GET {{host}}/tickets/1
+
+###
+GET {{host}}/tickets?device=E01&page=1
+
+### 重复发送为 409
+POST {{host}}/tickets/1/close
+
+### 400
+POST {{host}}/tickets
+Content-Type: application/json
+
+{}
+
+### 404
+GET {{host}}/tickets/99999999
+
+###
+GET {{host}}/manual/E01
+
+###
+POST {{host}}/ask
+Content-Type: application/json
+
+{"q":"E01 F7"}
+
+###
+POST {{host}}/agent
+Content-Type: application/json
+
+{"q":"工单1"}
+
+###
+POST {{host}}/agent
+Content-Type: application/json
+
+{"q":"它修好了吗"}

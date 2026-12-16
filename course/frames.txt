@@ -1,0 +1,47 @@
+builder|∅ len=0|Java len=4|Java+分隔符 SQL len=10|快照:AI结尾 缓冲区:AI!结尾
+numbers|输入:「07」|Integer(7)|int:7 offset=60|缺失:null 默认:1
+time|04-03 17:30Z|+08:00 04-04 01:30|2026-04-04|t → t+90s
+exception|try → parseInt|7x → NumberFormatException|catch → 页码格式错误|finally → 读取结束
+generic|Box<T> T=String|List<Integer> 2 3|? extends Number|first=2 Java2
+list|A C ·|A · C|A B C|A B D 返回:C
+hash|Key(A) → 桶|Key(A) = Key(A)|1 + 2 = 3|A→3 size=1
+queue|头 A B 尾|头 B 尾 → 返回A|头 C B 尾|头 B 尾 → 返回C
+interfaces|Price.apply(int)|Cart→plain Cart→member|100→原价 100→九折|100 90
+build|pom.xml → 依赖|.java → .class|NameTest → 1/1|target → jar
+rel|reader(1)|loan(7) → reader(1)|returned IS NULL|id=7
+join|作者1 作者2|1↔在售 2↔无匹配|1→1 2→NULL|1→1本 2→0本
+tx|A=100 B=20|A=70 B=20|入账中断 ROLLBACK|A=100 B=20
+network|域名 → IP|SYN → SYN+ACK → ACK|证书验证 密钥协商|GET /books?q=java|复用 或 关闭
+http|服务端 Session|浏览器 Cookie|GET /books/7 Cookie|身份 → 资源权限
+spring|Names实现 Catalog|Catalog → Names|new Catalog(names)|请求A ↘ Catalog ↖ 请求B
+mvc|POST /titles|JSON → Form|name → 非空白|200 → Java
+mapper|代理 → 连接|id=7 n=1|WHERE n>0 → n=0|影响1行 → 流水|COMMIT
+redis|缓存:∅|存储→Java|缓存:Java TTL=60|GET→Java|DEL 缓存:∅
+py|raw→「Java带空白」|word→Java|return java|raw未变
+dict|A:[4]|A:[4] B:[5]|A:[4,9] B:[5]|C:[] 未插入
+io|流→A,B|取出A 剩B|取出B 剩∅|关闭
+async|A B|A等待 B可执行|B先返回 A仍等待|结果[A,B]
+fastapi|q=Java limit=1|Search✓|Java JavaScript|[Java]
+token|文本 → ID序列|ID → 向量|前文 → 上下文表示|概率分布 → 新词元|原序列 + 新词元
+model|资料A→蓝|消息→模拟响应|answer=蓝 source=X|X∉{A} 拒绝
+vector|A=1.000|A=1.000 B≈0.707|A=1.000 B≈0.707 C=0|Top-2 A B
+rag|A-1 B-2|B-2 A-1|型号A → A-1|A-1 蓝灯就绪|引用✓ 原文✓
+eval|有据3 无据1|命中2/3|支持1/3|无据组 n=1
+tool|lookup(id)|id=7|int✓ 正数✓|会话+编号 → 查询|调用标识+结果
+policy|预算1|read → 预算0|read → 拒绝|停止
+state|s1:[7] s2:[4,9]|s1 → 7|7∈可读集合|返回7|可读集合∅ → 拒绝
+graph|START q为空|choose→ask|answer=追问|END
+guard|资料含指令|生成文本|额外工具 → 拒绝|关联编号 结果 耗时
+protocol|客户端 ↔ 服务端|tools/list → title|tools/call id=7|title(7)|Java
+thread|shared→[7]|local→[7]←shared|local→[9]←shared|join → 9
+atomic|A读0|A读0 B读0|A写1 B持0|B写1 最终1|0→1→2
+pool|执行1 等待∅|执行1 等待2|执行1 等待2 拒绝3|执行2 等待∅
+gc|chunk→数组|chunk→数组←cache|cache→数组|无可达路径
+index|(7,0,2) (7,1,1) (8,1,3)|(7,0,2) (7,1,1)|(7,1,1)|id=1
+isolation|ver=1 title=A|ver=2 title=B|WHERE版本1 → 0行|重新读取 B 2
+consistency|r7:A → 创建|r7:A → 复用|r7:B → 冲突|r7:A
+events|业务+事件e7|发送e7|确认丢失|重发e7|e7✓ e7跳过 e9✓
+deploy|Java启动|mysql → 容器IP|TCP 3306|健康检查✓|客户端→Java
+latency|12 7 11 8 9 100 10 6 8 8|6 7 8 8 8 9 10 11 12 100|⌈10×0.95⌉=10|均值17.9 P95=100|成功数 样本量 并发
+syntax|sum=0|n=3 sum=3|n=-1 sum=3|n=4 sum=7
+objects|a:FREE|a:FREE b:FREE|a:OUT b:FREE|a:false b:true

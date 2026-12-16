@@ -1,0 +1,16 @@
+{
+  "name": "interface-to-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:studio": "node test-run.mjs && node test-studio.cjs",
+    "start": "node server.mjs",
+    "test:framework": "node test-framework.mjs",
+    "test": "node test-book.mjs && node verify.mjs && node test-programs.mjs && node test-drills.mjs",
+    "test:academy": "node test-academy.cjs",
+    "test:ui": "node test-ui.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

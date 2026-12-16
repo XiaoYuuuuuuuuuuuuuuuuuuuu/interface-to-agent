@@ -1,0 +1,4 @@
+-r requirements.txt
+langgraph==0.4.8
+langchain-core==0.3.65
+langgraph-checkpoint==2.0.26

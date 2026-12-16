@@ -1,0 +1,322 @@
+.lab,
+.recall,
+.pad {
+  border: 1px solid var(--strong);
+  border-radius: 15px;
+  margin: 18px 0;
+  background: var(--wash);
+  padding: 22px;
+  font-size: 15px;
+  line-height: 1.7;
+  min-width: 0;
+}
+.labhead,
+.padtop,
+.level,
+.refline,
+.lab form,
+.choices,
+.blocks {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.labhead,
+.padtop,
+.level {
+  justify-content: space-between;
+}
+.labhead b,
+.padtop b {
+  color: var(--jade);
+  font-size: 16px;
+}
+.labhead,
+.padtop {
+  gap: 10px;
+}
+.labhead button {
+  padding: 6px 9px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 13px;
+}
+.lab small,
+.pad small,
+.reflect small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 7px 0;
+}
+.lab form {
+  margin: 18px 0;
+  gap: 12px 8px;
+}
+.lab label {
+  display: grid;
+  color: var(--quiet);
+  font-size: 13px;
+  gap: 3px;
+  max-width: 100%;
+}
+.lab form :is(input, select, textarea) {
+  font-size: 14px;
+  color: var(--text);
+  padding: 7px 9px;
+  max-width: 100%;
+  margin: 0;
+}
+.lab form button {
+  align-self: flex-end;
+  padding: 8px 11px;
+}
+.lab section {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+.blocks {
+  margin: 12px 0;
+  gap: 6px;
+}
+.blocks code,
+.refline code,
+.buckets > div {
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.slots code {
+  text-align: center;
+  min-width: 43px;
+}
+.slots small {
+  margin: 0 0 3px;
+  border-bottom: 1px solid var(--line);
+}
+.blocks .focus,
+.buckets .focus,
+.lab .focus {
+  background: var(--highlight);
+  color: var(--jade);
+  border-color: var(--jade);
+}
+.refline {
+  margin-bottom: 10px;
+}
+.refline span {
+  font-size: 22px;
+  color: var(--jade);
+}
+.refline b {
+  min-width: 50px;
+}
+.refline code {
+  white-space: pre-wrap;
+}
+.buckets {
+  overflow: auto;
+  max-height: 275px;
+  margin-top: 15px;
+  display: grid;
+  gap: 4px;
+}
+.buckets small {
+  display: inline-block;
+  width: 28px;
+  margin: 0;
+}
+.lab .output,
+.console .output {
+  margin: 10px 0;
+  background: var(--paper);
+  max-height: 310px;
+  overflow: auto;
+}
+.recall {
+  background: var(--shade);
+  border-color: var(--line);
+}
+.recall p {
+  color: var(--text);
+  font-weight: 550;
+}
+.recall button {
+  background: var(--paper);
+  border: 1px solid var(--strong);
+}
+.recall button:hover:not(:disabled) {
+  color: var(--jade);
+  border-color: var(--jade);
+}
+.recall button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.reason:not(:empty) {
+  margin-top: 14px;
+  color: var(--jade);
+}
+.level {
+  width: 100%;
+  padding: 11px 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+}
+.level:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.level b {
+  color: var(--jade);
+  font-weight: 500;
+}
+.level .amber {
+  color: var(--sun);
+}
+#signals h3 {
+  margin: 28px 0 10px;
+}
+.level {
+  flex-wrap: nowrap;
+  text-align: left;
+}
+.level b {
+  flex-shrink: 0;
+}
+.level span small:first-child {
+  margin-left: 10px;
+}
+.level small + small {
+  display: block;
+  margin-top: 4px;
+}
+article :is(.projectlet, .pad, #lab) {
+  scroll-margin-top: calc(var(--header) + 22px);
+}
+.reflect {
+  margin-top: 16px;
+}
+.reflect button.link {
+  font-size: 13px;
+}
+.pad {
+  overflow: hidden;
+  padding: 15px;
+}
+.edit {
+  margin: 14px -15px;
+}
+.CodeMirror {
+  height: auto;
+  line-height: 1.8;
+  font:
+    14px/1.8 Consolas,
+    monospace;
+  background: var(--ink-code);
+  color: #e2efec;
+}
+.CodeMirror-lines {
+  padding-block: 14px;
+}
+.pad:focus-within {
+  border-color: var(--jade);
+}
+.CodeMirror-scroll {
+  max-height: 410px;
+  min-height: 86px;
+}
+.CodeMirror-gutters {
+  background: var(--ink-code);
+  border-color: #2c4446;
+}
+.CodeMirror-linenumber {
+  color: #9bb5be;
+}
+.CodeMirror-cursor {
+  border-color: white;
+}
+.cm-s-default span.cm-keyword,
+.cm-s-default span.cm-builtin {
+  color: #e9acff;
+}
+.cm-s-default span.cm-string,
+.cm-s-default span.cm-string-2 {
+  color: #9de4bb;
+}
+.cm-s-default span.cm-number,
+.cm-s-default span.cm-atom {
+  color: #ffd085;
+}
+.cm-s-default span.cm-def,
+.cm-s-default span.cm-type,
+.cm-s-default span.cm-variable-2 {
+  color: #7dddeb;
+}
+.cm-s-default span.cm-operator {
+  color: #eee;
+}
+.cm-s-default span.cm-comment {
+  color: #a0b5ae;
+}
+.CodeMirror-focused .CodeMirror-selected,
+.CodeMirror-selected {
+  background: #335455;
+}
+.CodeMirror span.CodeMirror-matchingbracket {
+  background: #386958;
+  color: white;
+}
+.console {
+  color: var(--quiet);
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.pad button {
+  padding: 7px 10px;
+}
+.lab pre,
+.console pre {
+  white-space: pre-wrap;
+}
+@media (max-width: 600px) {
+  .lab,
+  .recall {
+    padding: 14px;
+  }
+  .pad .choices {
+    gap: 3px;
+  }
+  .lab form button,
+  .pad button {
+    font-size: 13px;
+    padding: 7px 8px;
+  }
+  .CodeMirror {
+    font-size: 13px;
+  }
+}
+.change {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.change b {
+  color: var(--jade);
+  font-weight: 600;
+}
+.buckets {
+  position: relative;
+}
+.CodeMirror pre.CodeMirror-line {
+  overflow-wrap: normal;
+}
