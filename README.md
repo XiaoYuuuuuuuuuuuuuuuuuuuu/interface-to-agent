@@ -119,3 +119,7 @@ down 保留练习数据卷。load.sql 会插入一万条虚构记录，仅在隔
 - `npm run test:framework` 使用本机 Maven 离线缓存测试 JUnit、Spring MVC 和 MyBatis。
 - `node test-databases.mjs` 需要已启动的 Docker 与本机 mysql:8.4、redis:7-alpine 镜像。使用独立临时容器，不映射端口和已有数据目录。
 - 详见 TESTED.md 的实测范围与局限。
+
+## 开源许可
+
+本项目的自有程序代码采用 [MIT 许可证](LICENSE)。课程正文、题目与题解文稿、插画及其他美术素材不在这项授权范围内，相关权利由各自的权利人保留。第三方组件沿用原许可证，详见 [CodeMirror 许可](web/editor-LICENSE.txt)。
