@@ -8,7 +8,7 @@ const run = (exe, ...args) =>
   execFileSync(exe, args, { cwd: dir, encoding: "utf8" });
 const alg = all.filter((x) => x.no);
 assert(alg.every((x) => x.trace && x.error && x.solution && x.starter));
-assert.equal(alg.length, 46);
+assert.equal(alg.length, 75);
 assert.equal(data.exams.length, 13);
 for (const m of modules) {
   assert(m.qa.length === 3 && m.qa.every((q) => q.length === 3));

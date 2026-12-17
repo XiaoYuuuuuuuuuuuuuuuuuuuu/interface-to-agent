@@ -49,17 +49,20 @@ const {
       await p.locator(`#signals [data-skill="${skill}"]`).click();
       await p.waitForFunction((target) => {
         const y = document.querySelector(target)?.getBoundingClientRect().top;
-        return y >= document.querySelector("header").offsetHeight && y < innerHeight / 2;
+        return (
+          y >= document.querySelector("header").offsetHeight &&
+          y < innerHeight / 2
+        );
       }, selector);
       assert.equal(await p.locator("dialog[open]").count(), 0);
     };
     for (const width of [1280, 390]) {
-      await p.setViewportSize({width, height:860});
-      await jumpToFeedback(0,"article > h2");
-      await jumpToFeedback(1,"article .projectlet[open]");
+      await p.setViewportSize({ width, height: 860 });
+      await jumpToFeedback(0, "article > h2");
+      await jumpToFeedback(1, "article .projectlet[open]");
       await p.locator(".projectlet summary").click();
     }
-    await p.setViewportSize({width:1280,height:860});
+    await p.setViewportSize({ width: 1280, height: 860 });
     await act("page:home");
     await study("tree");
     await p.click('dialog [data-id="text"][data-skill="1"]');
@@ -205,14 +208,17 @@ const {
     const data = await (await p.request.get(url + "data")).json();
     for (const l of data.lessons.filter((l) => l.stage)) {
       await go(l.id);
-      assert(await p.locator("#lab,.experiment").count(), l.id);
+      assert(
+        await p.locator("#lab,.experiment,.figure[data-model]").count(),
+        l.id,
+      );
       await p.evaluate(() => document.querySelector("#lab [data-op]")?.click());
       await study("no");
       assert.equal((await db())["pass_" + l.id], -1);
     }
     assert.deepEqual(errors, []);
     console.log(
-      "PASS 46 lessons, 3 prototypes, code editing and persistence, concurrency, memory, database, network, Redis, RAG & agent",
+      "PASS all lessons, 3 prototypes, code editing and persistence, concurrency, memory, database, network, Redis, RAG & agent",
     );
   } finally {
     await b.close();

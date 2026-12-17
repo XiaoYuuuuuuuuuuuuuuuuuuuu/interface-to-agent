@@ -1693,3 +1693,16 @@ dialog:has(.studyTree) {
     font-size: 13px;
   }
 }
+.paper article .scopeLine {
+  font-size: 15px;
+  line-height: 1.85;
+  margin: 1.2rem 0 0.6rem;
+}
+.scopeLine strong {
+  color: var(--jade);
+  margin-right: 0.7rem;
+  white-space: nowrap;
+}
+.figure[data-model] .frame {
+  overflow-wrap: anywhere;
+}

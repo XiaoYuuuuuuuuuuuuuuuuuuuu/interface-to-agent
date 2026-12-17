@@ -556,6 +556,44 @@ function displayTitle(title) {
     .join("");
 }
 
+function jobGuide() {
+  const routes = [
+    [
+      "写出第一个可靠的 Java 接口",
+      "集合与异常读完后，可以边写工单接口边学数据库和 Spring。让 AI 帮搭骨架，自己写归属判断和失败测试。",
+      "session",
+      "w7",
+    ],
+    [
+      "把接口讲到并发场景",
+      "先想两个请求同时到达会怎样，再证明历史只写一次。想投 Java 后端时，可以提前读第四阶段的事务与索引。",
+      "mvcc",
+      "w21",
+    ],
+    [
+      "让 AI 回答有依据",
+      "用同一批问题比较两种检索方式。挑一个错例，分清是没搜到、选错了，还是回答没有原文支持。",
+      "metrics",
+      "w16",
+    ],
+    [
+      "把模型建议限制在授权范围",
+      "从只读工具开始。遇到越权、缺参数或重复调用，解释程序会在哪里停下。",
+      "dispatch",
+      "w18",
+    ],
+  ];
+  return fold(
+    "求职导读 · Java 后端 + AI 应用",
+    "<p>四个问题可以帮你决定先读哪一部分。能独立说明取舍、改代码并验证结果时，就可以按需要跳读。</p>" +
+      routes
+        .map(
+          ([title, why, lesson, project]) =>
+            `<h3>${title}</h3><p>${why}</p><div class="choices">${jump(lesson, "读原理 · " + entry(lesson).title)}${jump(project, "看实战 · 第 " + project.slice(1) + " 步")}</div>`,
+        )
+        .join(""),
+  );
+}
 function home() {
   const c = current("courses"),
     read = recent().length > 0;
@@ -615,8 +653,8 @@ function home() {
         ${recentList}
         <section class="guide">
           <h2>${I("light", 23)}${read ? "使用指南" : "第一次来，从这里开始"}</h2>
-          <p>按自己的节奏读，网站会记住上次读到的小节。算法与项目可以单独学习。</p>
-          <div class="ways">${intro}</div>
+          <p>核心掌握的内容，试着独立解释和实现。熟练使用的内容，可以查文档或请 AI 辅助，自己验证结果。按需深入的内容遇到再读。</p>
+          <div class="ways">${intro}</div>${jobGuide()}
         </section>
       </div>
 
@@ -637,7 +675,7 @@ const groupList = (title, body, open) =>
 function item(l, label = l.title) {
   return jump(
     l.id,
-    label,
+    (l.depth === "按需深入" ? "选读 · " : "") + label,
     "item " + (l === cur ? "chosen" : ""),
     l.no && status(l.id) === 3 ? "check" : "",
   );
@@ -798,6 +836,7 @@ document.addEventListener("input", (e) => {
 });
 
 function illustration(l, i) {
+  if (l.quiz) return cells(l.frames[i].split(" → "), i);
   if (l.frames) return cells(l.frames[i].split(" "));
   if (l.id === "text")
     return `<div class="objects">${[
@@ -815,7 +854,7 @@ function illustration(l, i) {
 function diagram(l, i = Number(v["frame_" + l.id]) || 0) {
   if (!Number.isInteger(i) || !l.steps[i]) i = 0;
   const seq = l.steps;
-  return `<section class="figure"><div class="track">${seq.map(([name], n) => btn("frame:" + n, `<small>${num(n + 1)}</small>${esc(name)}`, n === i ? "live" : n < i ? "passed" : "")).join("")}</div>${illustration(l, i)}<div class="frame" aria-live="polite">${esc(seq[i][1])}</div><div class="control">${i ? btn("frame:" + (i - 1), "上一步", "quiet") : ""}<small>${i + 1} / ${seq.length}</small>${btn("frame:" + ((i + 1) % seq.length), i === seq.length - 1 ? "重新演示" : "下一步", "soft", "arrow")}</div></section>`;
+  return `<section class="figure" ${l.quiz ? 'data-model="sequence"' : ""}><div class="track">${seq.map(([name], n) => btn("frame:" + n, `<small>${num(n + 1)}</small>${esc(name)}`, n === i ? "live" : n < i ? "passed" : "")).join("")}</div>${illustration(l, i)}<div class="frame" aria-live="polite">${esc(seq[i][1])}</div><div class="control">${i ? btn("frame:" + (i - 1), "上一步", "quiet") : ""}<small>${i + 1} / ${seq.length}</small>${btn("frame:" + ((i + 1) % seq.length), i === seq.length - 1 ? "重新演示" : "下一步", "soft", "arrow")}</div></section>`;
 }
 function runner(l) {
   if (l.lang === "Java")
@@ -831,6 +870,7 @@ function runner(l) {
         ),
     );
   const guide = {
+    SQL: "代码区使用独立的 SQLite 内存库。也可以在空的 SQLite 练习库按顺序执行，注意与 MySQL 的语法差异。",
     JUnit:
       "在含 spring-boot-starter-test 的 Maven 工程中保存为 src/test/java/NameTest.java，运行 mvn -Dtest=NameTest test。",
     Spring:
@@ -854,25 +894,52 @@ function runner(l) {
     ),
   );
 }
+function audit(l) {
+  const x = l.review;
+  if (!x) return "";
+  return fold(
+    "审查 AI 生成的代码 · " + esc(x.q),
+    code(x.snippet, "待审查片段", true) +
+      paragraphs("先想一个能让这段代码出错的输入或调用顺序。") +
+      fold(
+        "问题、修复与回归测试",
+        paragraphs(x.a + "^" + x.fix) +
+          '<p class="asideText">' +
+          esc(x.test) +
+          "</p>" +
+          jump(x.project, "关联实战 · " + entry(x.project).title),
+      ),
+  );
+}
 function lesson() {
   let l = cur;
   return reader(
     "系统课程",
     stageName(l) + I("right", 14) + chapters[l.chapter].title,
     bookTree(),
-    `<p class="lead">${esc(l.scenario)}</p>
+    `<p class="scopeLine"><strong>${l.depth}</strong> <span>本章目标　${esc(chapters[l.chapter].goal)}</span></p><p class="lead">${esc(l.scenario)}</p>
  <h2>核心原理</h2>${paragraphs(l.theory)}
  <h2>${esc(l.heading)}</h2>${paragraphs(l.detail)}
  <h2>交互实验</h2>${study.lab(l)}${["text", "rag", "pool", "atomic"].includes(l.id) ? "" : explore(l.id)}
- ${fold("逐步推演", diagram(l), !study.lab(l))}
+ ${l.quiz ? diagram(l) : fold("逐步推演", diagram(l), !study.lab(l))}
  <h2>代码示例</h2>${study.editor(l)}${runner(l)}
+ ${l.snippet ? fold(l.snippet.name, code(l.snippet.source, l.snippet.name, true) + paragraphs(l.snippet.note)) : ""}
  ${fold("示例输出与解读", output(l.out) + paragraphs(l.explain))}
  ${study.question(l)}
  <h2>常见误区</h2><p class="asideText">${esc(l.error)}</p>
- ${fold("自由作答与参考思路", paragraphs(l.exercise) + field("try_" + l.id, "写下思路或代码，可留空") + fold("参考思路", paragraphs(l.solution)))}
+ ${fold("自由作答与参考思路", paragraphs(l.variation?.question ?? l.exercise) + field("try_" + l.id, "写下思路或代码，可留空") + fold("参考思路", paragraphs(l.variation?.answer ?? l.solution)))}
  ${study.challenge(l)}
- <h2>知识小结</h2><p>${esc(l.summary)}</p><div id="signals">${study.feedback(l)}</div>`,
+ <h2>知识小结</h2><p>${esc(l.summary)}</p><div id="signals">${study.feedback(l)}</div>${audit(l)}`,
     pager(l.stage ? main : review) +
+      (l.stage && main[main.indexOf(l) + 1]?.depth === "按需深入"
+        ? jump(
+            main.slice(main.indexOf(l) + 1).find((x) => x.depth !== "按需深入")
+              .id,
+            "略过选读，继续主线",
+            "link",
+            "arrow",
+          )
+        : "") +
       (!l.stage ? jump("text", "回到主线起点") : ""),
   );
 }
@@ -904,7 +971,7 @@ function algoTree() {
           .join("");
   return `<div class="flex">${[
     ["topics", "专题"],
-    ["all", "46 题"],
+    ["all", algorithms.length + " 题"],
     ["wrong", "错题"],
     ["star", "收藏"],
   ]
@@ -924,7 +991,7 @@ function algo() {
       `${jump(t.id, "回顾专题 · " + t.title)}<p class="lead">${esc(l.goal)}</p>
  <h2>输入与输出</h2>${output(l.sample)}<p>边界情况　${esc(l.edge)}</p><a href="https://leetcode.cn/problems/${l.slug}/" target="_blank" rel="noreferrer">查看力扣原题 ↗</a>
  <h2>Java 练习</h2><p>可以在本机新建 Solution.java，补全方法后执行 javac -encoding UTF-8 Solution.java 和 java Solution，对照下方题解检查边界。</p>
- ${fold("起始代码与样例测试", code(l.starter, "Solution.java", true))}${field("draft" + l.id, "写下你的思路或 Java 代码…", 5, "mono")}
+ ${study.algorithm(l)}${field("draft" + l.id, "写下你的思路或 Java 代码…", 5, "mono")}
  ${fold("提示一", paragraphs(l.h1))}${fold("提示二", paragraphs(l.h2))}
  <h2>题解与推演</h2>${fold("展开解题过程与 Java 实现", paragraphs(l.trace) + code(l.solution, "Solution.java", true) + paragraphs(l.cost) + paragraphs(l.error))}
  <div class="flex">${btn("wrong", isWrong(l) ? "移出错题" : "加入错题", "soft", "flag")}${btn("solved", status(l.id) === 3 ? "已掌握 · 撤销" : "已掌握", "quiet", "check")}${status(l.id) === 3 ? fox(6) : ""}</div>`,
@@ -938,7 +1005,7 @@ function algo() {
     "数据结构与算法　/　专题 " + num(i + 1),
     algoTree(),
     `<p class="lead">${esc(l.concept)}</p><h2>解题思路</h2>${paragraphs(l.analysis)}<h2>过程演示</h2><p>输入　${esc(l.input)}</p>${diagram(l)}
- <h2>Java 实现</h2>${example ? paragraphs(example.goal) + code(example.answer, "Java") + output(example.sample) + paragraphs(example.trace) + paragraphs(example.cost) : code(find("1-5").answer, "Java") + fold("笔试补充 · 标准输入与输出", paragraphs("每行第一个数 n 表示接下来的整数个数，输出这一行不同整数的数量。将下方代码置于 main 中，导入 java.io.* 和 java.util.*，在方法签名添加 throws IOException。输入 3 7 7 9 将输出 2。") + code(find("2-6").answer, "Java"))}
+ <h2>Java 实现</h2>${example ? paragraphs(example.goal) + code(example.answer, "Java") + output(example.sample) + paragraphs(example.trace) + paragraphs(example.cost) : code(find("1-5").answer, "Java") + fold("笔试补充 · 标准输入与输出", paragraphs("每行第一个数 n 表示接下来的整数个数，输出这一行不同整数的数量。将下方代码置于 main 中，导入 java.io.* 和 java.util.*，在方法签名添加 throws IOException。输入 3 7 7 9 将输出 2。") + code(find("2-6").answer, "Java")) + study.algorithm(l)}
  <h2>常见误区</h2><p class="asideText">${esc(l.error)}</p>${
    example
      ? `<h2>专题练习</h2>${problems(l)
@@ -1017,6 +1084,21 @@ class Direct {
   );
 }
 
+function liveGuide() {
+  return fold(
+    "选读 · 真实 Embedding、引用校验与工具调用",
+    paragraphs(
+      "第 20 步起的 ai/live.py 是与离线服务并列的实验。先在 ai 目录激活本项目的 Python 环境，安装 graph.txt，运行 python -m pytest -q test_live.py。这些测试用本地替身检查错误引用、向量维度、超时和越权提议，不需要密钥。^如需联调，在单独终端配置 MODEL_BASE（兼容接口的 HTTPS 基址，含版本路径）、MODEL_KEY、MODEL 和 EMBED_MODEL。对话模型要支持 JSON 对象和工具调用。只使用演示手册和虚构问题。下列步骤会把资料及问题发送给供应商，可能产生费用。不要把密钥放进代码、网页笔记或 Git。",
+    ) +
+      code(
+        "python live.py\npython -m uvicorn live:app --host 127.0.0.1 --port 18321",
+        "在 ai 目录逐条执行，先停止占用此端口的离线示例",
+      ) +
+      paragraphs(
+        '第一次命令应输出 Indexed 24，向量保存在练习工程 data/manuals.sqlite。更换模型或手册后重建。打开 http://127.0.0.1:18321/docs，在 /answer 试 {"q":"E01 F7"}，检查是否给出 E01-1 和原文。再试 E09，应该拒答。引用校验只能证明原文一致，不能证明回答切题。^在 /plan 试 {"q":"查工单7"}。只接受与原文编号一致的只读提议，模糊追问会要求澄清。服务端仍需在 Java /agent 按会话检查所有者。模型响应慢于 Java 超时时会失败，先分别测量各段。^需要对比时，先用 python evaluate.py 看离线基线，再运行 python live.py --evaluate。后者会对开发集逐条发起真实请求，比较同一批问题的 Hit@3、支持回答、正确拒答及延迟。保留失败案例。结束后关闭该终端，重新启动 app:app 即可恢复离线流程。',
+      ),
+  );
+}
 function lab() {
   const l = cur,
     n = workshop.indexOf(l) + 1,
@@ -1032,6 +1114,18 @@ function lab() {
  ${l.files.length ? `<h2>本步代码</h2><p>路径从练习仓库根目录算起。展开查看改动后的完整文件，其余文件沿用上一步。</p>${l.files.map(([p, s]) => fold(p, code(s, p, true))).join("")}` : ""}
  <h2>运行与观察</h2>${code(l.cmd, n === 4 ? "SQL · 在练习库执行" : "PowerShell · 逐条执行")}${paragraphs(l.out)}
  <h2>遇到问题</h2><p class="asideText">${esc(l.error)}</p>
+ ${(l.reviews || [])
+   .map((id) => {
+     const x = entry(id).review;
+     return fold(
+       "故障推演 · " + esc(x.q),
+       paragraphs(x.test + "^" + x.fix) +
+         jump(id, "回到原理 · " + entry(id).title),
+     );
+   })
+   .join("")}
+ ${fold("实战推演 · " + esc(l.fieldwork.title), paragraphs(l.fieldwork.action + "^" + l.fieldwork.why) + jump(l.fieldwork.id, "相关原理 · " + entry(l.fieldwork.id).title))}
+ ${n === 20 ? liveGuide() : ""}
  ${n === 15 ? adapters() : ""}${n > 1 ? fold("查看本步的完整工程", paragraphs("在网站根目录执行下方命令，生成独立的对照工程。目录已经存在时不会覆盖。可以从 IDEA 打开该目录的 pom.xml，对比自己的仓库。") + code("node workshop.mjs " + n, "PowerShell") + output("work/step-" + n + "/")) : ""}`,
     pager(workshop, "步"),
   );
@@ -1169,6 +1263,16 @@ const supplement = [
 supplement.forEach(([i, q, a, f], j) =>
   questions.push({ id: "extra" + j, cat: categories[i], q, a, f }),
 );
+for (const l of lessons)
+  if (l.review) {
+    const x = l.review;
+    questions.push({
+      ...x,
+      id: "case_" + l.id,
+      lesson: l.id,
+      cat: categories[x.cat],
+    });
+  }
 function interview() {
   const cats = [...categories, "已收藏", "模拟面试", "求职资料"];
   const pool = questions.filter((x) =>
@@ -1176,7 +1280,7 @@ function interview() {
   );
   const x = questions[draw];
   const qa = (x) =>
-    `<h3>参考回答</h3><p>${esc(x.a)}</p><h3>面试官追问</h3><p>${esc(x.f)}</p>${mark(x.id)}`;
+    `<h3>参考回答</h3><p>${esc(x.a)}</p><h3>面试官追问</h3><p>${esc(x.f)}</p>${x.lesson ? fold("继续追问 · 如何在项目里证明？", paragraphs(x.follow + "^" + x.test) + jump(x.lesson, "对应课程 · " + entry(x.lesson).title) + jump(x.project, "实战 · " + entry(x.project).title)) : ""}${mark(x.id)}`;
   return `<main class="interviews"><aside>${shelfTitle("面试准备")}${cats.map((s) => tab("category:" + s, s, section === s)).join("")}</aside><section class="paper">${chapterTitle(section, 3)}${section === "求职资料" ? career().replace(/<button data-act="career:0".*?<\/button>/, "") : section === "模拟面试" ? `<div class="question">${fox(showing ? 4 : 2)}${dots(x.cat)}<h2>${esc(x.q)}</h2>${field("oral_" + x.id, "可以口述，也可以在这里整理思路", 4)}${showing ? qa(x) : btn("reveal", "查看追问与参考回答", "primary")}${btn("draw", "随机换一题", "quiet")}</div>${fold("专项模拟与历次记录", mock())}` : `<p>先尝试用自己的话回答，再展开问题查看思路与追问。</p>${pool.map((x) => fold(esc(x.q), qa(x))).join("") || `<div class="empty">${fox(7)}<p>展开分类中的问题即可收藏。</p></div>`}`}</section></main>`;
 }
 
@@ -1315,6 +1419,7 @@ function render(restore = false) {
         ? Math.max(0, active.offsetTop - s.clientHeight * 0.45)
         : side;
   study.init(page === "courses" ? cur : null);
+  if (page === "algorithms") study.initAlgorithm(cur);
   if (page === "map")
     mountMap({ current, lessons, chapters, stages, study, btn, esc, I });
   simulate();

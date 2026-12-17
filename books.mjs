@@ -78,6 +78,13 @@ for (const row of lines("frames.txt")) {
   if (!l || frames.length !== l.steps.length) throw Error(id);
   l.frames = frames;
 }
+import { expand } from "./focus.mjs";
+expand(
+  chapters,
+  lessons,
+  lines("focus.txt").map((row) => split(row, 13)),
+  lines("variations.txt").map((row) => split(row, 4)),
+);
 const topics = lines("topics.txt").map((row, i) => {
   const [title, nos, concept, analysis, input, steps, error] = split(row, 7);
   return {
@@ -114,4 +121,35 @@ const workshop = lines("workshop.txt").map((row, i) => {
     files: delta(n).map((p) => [p, snapshot[p]]),
   };
 });
+for (const row of lines("fieldwork.txt")) {
+  const [n, id, title, action, why] = split(row, 5);
+  const w = workshop[Number(n) - 1];
+  if (!w || w.fieldwork || !lessons.some((l) => l.id === id)) throw Error(row);
+  w.fieldwork = { id, title, action, why };
+}
+if (workshop.some((w) => !w.fieldwork)) throw Error("实战缺少排查方法");
+for (const row of lines("snippets.txt")) {
+  const [id, name, source, note] = split(row, 4);
+  const l = lessons.find((l) => l.id === id);
+  if (!l || l.snippet) throw Error(row);
+  l.snippet = { name, source: newline(source), note };
+}
+for (const row of lines("reviews.txt")) {
+  const [id, cat, n, q, a, f, follow, snippet, fix, test] = split(row, 10);
+  const l = lessons.find((x) => x.id === id),
+    w = workshop[Number(n) - 1];
+  if (!l || !w || l.review) throw Error(row);
+  l.review = {
+    cat: +cat,
+    project: w.id,
+    q,
+    a,
+    f,
+    follow,
+    snippet: newline(snippet),
+    fix,
+    test,
+  };
+  (w.reviews ??= []).push(id);
+}
 export const library = { chapters, lessons, topics, workshop };

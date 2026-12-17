@@ -3,8 +3,8 @@ const calls = readFileSync("course/samples.txt", "utf8").trim().split(/\r?\n/);
 export function program(l, index, solved = false) {
   let test = calls[index],
     p = test.lastIndexOf(";") + 1;
-  let list = [206, 21, 141, 19].includes(+l.no),
-    tree = [94, 104, 226, 102, 98, 236].includes(+l.no);
+  let list = [206, 21, 141, 19, 160, 142, 234, 24, 23].includes(+l.no),
+    tree = [94, 104, 226, 102, 98, 236, 101, 543, 199, 230].includes(+l.no);
   let method = solved
     ? l.answer
     : {

@@ -16,6 +16,27 @@ assert.deepEqual(
 );
 assert(!modules.some((m) => m.list.some((l) => l.no)));
 assert.equal(workshop.length, 24);
+assert.deepEqual(
+  [0, 1, 2, 3, 4].map((s) => lessons.filter((l) => l.stage === s).length),
+  [2, 56, 22, 14, 35],
+);
+for (const l of lessons) {
+  assert(l.depth && chapters[l.chapter].goal, l.id);
+  if (l.quiz) {
+    assert(l.variation.question !== l.exercise && l.variation.answer, l.id);
+    assert(l.quiz[1] !== l.quiz[2], l.id);
+  }
+  if (l.review)
+    assert(
+      workshop.find((w) => w.id === l.review.project)?.reviews.includes(l.id),
+      l.id,
+    );
+}
+assert(
+  workshop.every(
+    (w) => w.fieldwork && lessons.some((l) => l.id === w.fieldwork.id),
+  ),
+);
 for (const x of [...lessons, ...topics])
   assert(
     x.steps.length >= 3 &&

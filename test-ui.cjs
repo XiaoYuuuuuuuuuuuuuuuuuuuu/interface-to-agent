@@ -141,13 +141,18 @@
     assert.equal(await p.locator(".shelf .item").count(), 1);
     await act("filter:star");
     assert.equal(await p.locator(".shelf .item").count(), 1);
-    await p.locator("article textarea").fill("draft");
+    await p.locator("article textarea:not(.CodeMirror textarea)").fill("draft");
     await act("page:courses");
     await same("text");
     assert.equal(await p.locator("[data-k=try_text]").inputValue(), "6");
     await act("page:algorithms");
     await same("a1");
-    assert.equal(await p.locator("article textarea").inputValue(), "draft");
+    assert.equal(
+      await p
+        .locator("article textarea:not(.CodeMirror textarea)")
+        .inputValue(),
+      "draft",
+    );
     await act("solved");
     await act("filter:wrong");
     assert.equal(await p.locator(".shelf .item").count(), 0);

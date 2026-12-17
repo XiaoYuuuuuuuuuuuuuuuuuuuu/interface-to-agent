@@ -167,7 +167,7 @@ export function mountMap({
         .filter(Boolean)
         .join(" · ");
     });
-    const req = before[id]
+    const req = (before[id] ?? selected.pre)
       ?.split(" ")
       .filter(Boolean)
       .map((k) => btn("go:" + k, esc(find(k).title), "link"))

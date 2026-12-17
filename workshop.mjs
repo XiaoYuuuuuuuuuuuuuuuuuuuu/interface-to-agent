@@ -171,7 +171,7 @@ export function version(n) {
   if (n >= 16) add("ai/evaluate.py", "ai/dev.json", "ai/sealed.json");
   if (n >= 17) files["ai/flow.py"] = n < 19 ? simpleFlow : read("ai/flow.py");
   if (n >= 19) add("ai/graph.txt");
-  if (n >= 20) add("faults.mjs");
+  if (n >= 20) add("faults.mjs", "ai/live.py", "ai/test_live.py");
   if (n >= 21) add("Race.java");
   if (n >= 22) add("compose.yaml", ".env.example", "ai/Dockerfile");
   if (n >= 23) add("load.sql");

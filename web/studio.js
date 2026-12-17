@@ -18,6 +18,7 @@ export function studio({
 }) {
   const $ = (s) => document.querySelector(s),
     v = () => values();
+  for (const l of lessons) if (l.quiz) quiz[l.id] = l.quiz;
   const labels = {
     text: "String 基本操作",
     list: "ArrayList 基本操作",
@@ -175,7 +176,11 @@ export function studio({
       `<details class="${kind}" ${open ? "open" : ""}><summary>${I("right", 15)}<span>${title}</span>${extra}</summary><div class="twigs">${body}</div></details>`;
     const lessonNode = (id) => {
       const l = byId.get(id);
-      const badges = [l === target ? "当前" : "", learned(l) ? "已学习" : ""]
+      const badges = [
+        l.depth,
+        l === target ? "当前" : "",
+        learned(l) ? "已学习" : "",
+      ]
         .filter(Boolean)
         .join(" · ");
       return branch(
@@ -287,12 +292,48 @@ export function studio({
     if (!t) return "";
     return `<details class="projectlet"><summary>${labels[l.id] ? "代码变体" : "章节实践"} · ${t[0]}　＋</summary><p>${t[1]}</p>${t[3] || t[5] ? `<small>测试环境已提供以下变量和调用。编辑区内容会插入省略处。</small>` + code(t[3] + "…" + t[5], t[2]) : ""}${editor(l, true)}</details>`;
   }
+  const acmCode = `import java.util.*;
+class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (in.hasNextInt()) {
+            int n = in.nextInt();
+            Set<Integer> seen = new HashSet<>();
+            for (int i = 0; i < n; i++) seen.add(in.nextInt());
+            System.out.println(seen.size());
+        }
+    }
+}`;
+  function algorithm(l) {
+    const acm = !l.no;
+    return `<section class="pad" data-lang="${acm ? "ACM" : "Solution"}" data-task="0">
+      <div class="padtop"><b>${acm ? "ACM · 标准输入输出" : "Java 17 · Solution.java"}</b>${button("copyCode", "复制", "quiet")}</div>
+      <small>${acm ? "每组先读 n，再读 n 个整数，输出不同整数的个数。读到文件结束。初始两组应输出 2 和 1。" : "保留 Solution 类与辅助类型，在 main 前实现方法。运行时由本地服务替换 main，检查公开样例和额外边界。只在浏览器保存草稿。"}</small>
+      <div class="edit"></div>
+      ${acm ? '<label>标准输入<textarea class="stdin" rows="3" maxlength="8000"></textarea></label>' : ""}
+      <div class="choices">${button("run", acm ? "运行" : "运行测试", "primary")}${button("reset", "恢复初始代码", "quiet")}</div>
+      <div class="console" aria-live="polite">在本机 Docker 隔离运行。${acm ? "可替换完整程序与输入。" : "本地测试不等同于力扣判题，不自动标记掌握。"}</div></section>`;
+  }
+  function initAlgorithm(l) {
+    const box = document.querySelector(".pad");
+    if (box)
+      attach(box, { id: l.id, no: l.no, code: l.no ? l.starter : acmCode });
+  }
   function attach(box, l) {
     const task = +box.dataset.task,
       lang = box.dataset.lang,
       id = l.id,
       t = tasks[id],
       x = v();
+    const algo = lang === "Solution" || lang === "ACM";
+    const stdin = box.querySelector(".stdin");
+    if (stdin) {
+      stdin.value = x.acmInput ?? "3 7 7 9\n2 4 4";
+      stdin.addEventListener("input", () => {
+        x.acmInput = stdin.value;
+        save();
+      });
+    }
     let independent = task && x["mode_" + id],
       cm;
     const key = () =>
@@ -300,7 +341,13 @@ export function studio({
     const seed = () => (task ? (independent ? "" : t[4]) : l.code);
     cm = CodeMirror(box.querySelector(".edit"), {
       value: String(x[key()] ?? seed()),
-      mode: { Java: "text/x-java", Python: "python", SQL: "text/x-sql" }[lang],
+      mode: {
+        Solution: "text/x-java",
+        ACM: "text/x-java",
+        Java: "text/x-java",
+        Python: "python",
+        SQL: "text/x-sql",
+      }[lang],
       lineNumbers: true,
       matchBrackets: true,
       autoCloseBrackets: true,
@@ -352,6 +399,11 @@ export function studio({
         return;
       }
       if (a === "reset") {
+        if (stdin) {
+          stdin.value = "3 7 7 9\n2 4 4";
+          x.acmInput = stdin.value;
+          save();
+        }
         if (independent) {
           reference.innerHTML = "";
           record(id, "helpActive", false);
@@ -385,6 +437,7 @@ export function studio({
         return;
       }
       if (a !== "run") return;
+      const input = stdin?.value;
       let raw = cm.getValue(),
         solo = independent,
         source = task ? t[3] + raw + t[5] : raw;
@@ -395,10 +448,20 @@ export function studio({
         const res = await fetch("/run", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lang, code: source }),
+          body: JSON.stringify({
+            lang,
+            code: source,
+            problem: l.no,
+            stdin: input,
+          }),
         });
         const { ok, output } = await res.json();
-        if (!box.isConnected || raw !== cm.getValue() || independent !== solo) {
+        if (
+          !box.isConnected ||
+          input !== stdin?.value ||
+          raw !== cm.getValue() ||
+          independent !== solo
+        ) {
           out.textContent = "代码已更改，请重新运行。";
           return;
         }
@@ -433,6 +496,7 @@ export function studio({
           );
           return;
         }
+        if (algo) return;
         if (!task) {
           if (
             raw.replace(/\s/g, "") !== l.code.replace(/\s/g, "") &&
@@ -580,6 +644,8 @@ export function studio({
   });
   return {
     question,
+    algorithm,
+    initAlgorithm,
     evidence,
     learned,
     home,

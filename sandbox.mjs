@@ -1,3 +1,4 @@
+import { judge, acm } from "./judge.mjs";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 const db = `import sqlite3,sys
@@ -37,15 +38,23 @@ async function execute(req, res, send) {
     body += chunk;
     if (body.length > 65000) return send("Size", undefined, 413);
   }
-  const { lang, code } = JSON.parse(body);
+  let { lang, code, problem, stdin } = JSON.parse(body);
   const respond = (ok, output) =>
     send(JSON.stringify({ ok, output }), "application/json");
   if (
-    !["Java", "Python", "SQL"].includes(lang) ||
+    !["Java", "Python", "SQL", "Solution", "ACM"].includes(lang) ||
     typeof code !== "string" ||
     code.length > 24000
   )
     return respond(false, "仅接受最多 24000 字符的 Java、Python 或 SQL");
+  if (lang === "Solution") code = judge(problem, code);
+  if (lang === "ACM") code = acm(code, stdin);
+  if (!code)
+    return respond(
+      false,
+      "请保留原始类、方法签名和 main 入口，标准输入限 8000 字符。",
+    );
+  const jvm = ["Java", "Solution", "ACM"].includes(lang);
   if (running) return respond(false, "上一段代码仍在执行，稍后再试。");
   running = true;
   const id = "reader-" + randomUUID();
@@ -76,7 +85,7 @@ async function execute(req, res, send) {
     "nofile=128:128",
     "--log-driver=none",
   ];
-  if (lang === "Java")
+  if (jvm)
     args.push(
       "eclipse-temurin:17-jdk",
       "sh",
@@ -128,11 +137,19 @@ async function execute(req, res, send) {
       )
         reason =
           "请启动 Docker Desktop，并确认已准备好课程镜像。不会切换到宿主机运行。";
-      if (lang === "Java" && status !== 0)
+      if (jvm && status !== 0)
         output = output.replace(
           /Demo.java:(\d+)/g,
-          (_, n) => "编辑区第 " + Math.max(1, n - 2) + " 行",
+          (_, n) =>
+            "编辑区第 " + Math.max(1, n - (lang === "Java" ? 2 : 0)) + " 行",
         );
+      if (
+        lang === "Solution" &&
+        !reason &&
+        status === 0 &&
+        !output.trim().endsWith("隐藏边界通过")
+      )
+        reason = "程序提前退出，未完成边界检查。";
       resolve([
         !reason && status === 0,
         reason || output.trim() || "执行结束，没有输出。",

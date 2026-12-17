@@ -82,9 +82,22 @@ docker compose down
 
 down 保留练习数据卷。load.sql 会插入一万条虚构记录，仅在隔离练习库使用。bench.mjs 每次先预热 40 次，再测 400 次。机器和数据变化时重新设对照，不能直接复用别人的性能结论。
 
+## 第 20 步选读实验
+
+默认的 `app:app` 保留原有离线规则。使用第 20 步及以后的工程快照，在 ai 目录激活已安装 graph.txt 的虚拟环境，先执行 `python -m pytest -q test_live.py`。本地替身会打乱向量返回顺序，模拟错误的引用、目标被替换、模型超时和索引失配。
+
+需要真实联调时，在独立终端的进程环境设置 `MODEL_BASE`（含版本路径的 HTTPS 地址）、`MODEL_KEY`、`MODEL` 和 `EMBED_MODEL`。使用兼容 embeddings 与 chat/completions 的服务，对话模型还要支持 JSON 对象和工具调用。每次请求会向供应商发送相应的练习文本，可能产生费用。不要发送个人数据、真实工单、会话或凭据。仅使用本地回环地址。
+
+1. 在 ai 运行 `python live.py`，将演示手册的 24 个片段向量存入上级目录的 data/manuals.sqlite。切换向量模型、服务地址或文档后重建。小样本用精确余弦排序，先按设备过滤。
+2. 停止同端口的个人练习进程，再运行 `python -m uvicorn live:app --host 127.0.0.1 --port 18321`。通过 /docs 比较 E01 F7 与 E02 F7 的 /answer 输出，检查 source、answer 和 original。编号合法与原句一致仍不能保证答案切题。
+3. 通过 /plan 提交“查工单7”，模型只能建议单个只读动作。编号不一致、未显式提供唯一目标或多次提议会转澄清。授权仍由 Java /agent 负责。若模型延迟过高，留意 Java 侧超时。此实验不使用默认 LangGraph 的多轮指代规则。
+4. 运行 `python evaluate.py` 查看离线基线。可选的 `python live.py --evaluate` 会逐条请求外部服务，仅使用开发集。比较命中、答案与标注来源相符的比例、正确拒答和延迟，检查具体失败问题。结束后停止实验进程，关闭存放凭据的终端，按原方式启动 app:app。
+
 ## 维护和回归
 
 网站正文在 course/*.book，每行一节，依次为固定 ID、标题、场景、原理、语言、代码、输出、解读、推演、误区、练习、参考思路、小结。cases.txt 和 frames.txt 按固定 ID 补充案例与可视化状态。topics.txt 以力扣编号关联 algorithm.txt、traces.txt、samples.txt。workshop.txt 定义教程，workshop.mjs 从 repair 生成各步骤文件。修改后重启 Node 服务。保留固定 ID，避免旧笔记错位。
+
+focus.mjs 维护章节顺序、学习深度和本章目标。新增课程由 course/focus.txt 和 variations.txt 通过课程 ID 配对，snippets.txt 补充环境示例。fieldwork.txt 关联每步项目的排查方法，reviews.txt 同时为课程、项目和面试提供反例。算法边界样例保存在服务端的 hidden.txt，每题按题号匹配，浏览器只保存草稿。
 
 测试需要 JDK 17、Python 3.12 与项目 graph.txt 环境。测试脚本默认使用 D:/codex/temp 下的工具，BOOK_PY 可指定替代解释器，PW_PATH 可指定 playwright-core。网站本身无 npm 运行依赖。
 
@@ -92,4 +105,5 @@ down 保留练习数据卷。load.sql 会插入一万条虚构记录，仅在隔
 - `npm run test:ui` 在网站运行时使用独立 Edge 会话验证五个页面、备份和迁移。测试备份完成后移入 D 盘临时目录。
 - `npm run test:framework` 使用本机 Maven 离线缓存测试 JUnit、Spring MVC 和 MyBatis。
 - `node test-databases.mjs` 需要已启动的 Docker 与本机 mysql:8.4、redis:7-alpine 镜像。使用独立临时容器，不映射端口和已有数据目录。
+- `npm run test:focus` 在运行中的本机站点检查新导读、选读、代码审查、实战、算法判题、草稿与面试跳转。Docker 运行测试需串行执行。
 - 详见 TESTED.md 的实测范围与局限。

@@ -86,6 +86,11 @@ await isolated(
       data.workshop[22].files.find(([p]) => p === "load.sql")[1],
     );
     assert(plan.includes("idx_owner_state") && plan.includes("actual time"));
+    assert(
+      sql(data.lessons.find((l) => l.id === "plan").snippet.source).includes(
+        "actual time",
+      ),
+    );
     console.log("PASS MySQL explain analyze");
   },
 );
@@ -94,5 +99,8 @@ await isolated("redis:7-alpine", [], async (exec) => {
   const res = exec(["redis-cli", "--raw"], l.code + "\n");
   assert.equal(res, "OK\nJava\n1");
   assert.equal(exec(["redis-cli", "--json", "GET", "learn:book:7"]), "null");
-  console.log("PASS Redis set, get, delete and miss");
+  const examples = data.lessons.find((l) => l.id === "redisTypes").snippet
+    .source;
+  assert.equal(exec(["redis-cli", "--raw"], examples + "\n"), "2\n2\n1\nOPEN");
+  console.log("PASS Redis set, get, delete, miss, set and hash types");
 });

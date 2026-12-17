@@ -200,7 +200,7 @@ const url = "http://127.0.0.1:4317/";
     await act("page:map");
     await click("[data-st=tree]");
     assert.equal(await p.locator(".treeStage").count(), 5);
-    assert.equal(await p.locator(".treeLesson").count(), 48);
+    assert.equal(await p.locator(".treeLesson").count(), data.lessons.length);
     assert.match(await p.innerText(".treeStage[open]>summary"), /Python/);
     assert.match(await p.innerText(".treeLesson[open]>summary"), /已学习/);
     await click(".treeChapter[open]>summary");
@@ -228,7 +228,7 @@ const url = "http://127.0.0.1:4317/";
     );
     assert.deepEqual(errors, []);
     console.log(
-      "PASS all 46 map destinations, pan, zoom, review, evidence, preferences, mobile navigation and 3 live models checked against Java",
+      "PASS all map destinations, pan, zoom, review, evidence, preferences, mobile navigation and 3 live models checked against Java",
     );
   } finally {
     await b.close();

@@ -140,7 +140,7 @@ rows("guides").forEach((r, i) => {
   Object.assign(modules[i], { guide, gate, reference });
 });
 if (
-  k != 46 ||
+  k != 75 ||
   modules.length != 16 ||
   new Set(all.map((x) => x.id)).size != all.length
 )
